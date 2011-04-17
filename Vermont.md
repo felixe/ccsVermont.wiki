@@ -1,8 +1,6 @@
-[[vermont_dataformats.png|frame|alt=Vermont Data Flow]]
-
-# Vermont
-
 Vermont (VERsatile MONitoring Toolkit) is an open-source software toolkit for the creation and processing of network flow data, based on monitored Internet packet data. The IETF standard IPFIX (IP Flow Information eXport) defines the formats and procedures for handling these flows. Furthermore, the Netflow.v9 and the PSAMP (Packet Sampling) standards are supported. Vermont runs on Linux and derivatives of BSD. It can receive and process raw packets via PCAP (up to 1 GBit/s) as well as IPFIX/Netflow.v9 flow data.
+
+[[vermont_dataformats.png|align=center|width=250px]]
 
 Vermont has been developed by the networking groups of FAU Erlangen ([Computer Networks and Communication Systems](http://www7.informatik.uni-erlangen.de)) and TU München ([Network Architectures and Services](http://www.net.in.tum.de/en/homepage/), formerly located in Tübingen) as part of the [HISTORY Project](http://www.history-project.net).
 
@@ -17,7 +15,7 @@ Presently, the following modules are available:
 
 Modules can be linked in almost any combination: only the input and output data type of linked modules need to be compatible. Modules may also have more than one succeeding and preceding module. The following figure shows an example for an arrangement of several modules. In this configuration, Vermont captures packets using PCAP, filters these packets and exports the selected records. A second branch aggregates flows, which, in turn, are exported using and analyzed in a portscan detector, respectively. The whole application framework is multithreaded and each module may use dedicated threads for data processing. The example also shows a queue between two modules to buffer elements.
 
-[[vermont_modules.png|frame|alt=Vermont Example Module Configuration]]
+[[vermont_modules.png|align=center|width=250px]]
 
 
 # How to run it? 
@@ -28,6 +26,6 @@ Just try out Vermont by using the network monitoring appliance [monkit](http://m
 This appliance saves you a lot of work, as setting up Vermont on a machine including fast packet capturing, an IDS, and web interfaces for configuration and visualization is already ready-to-use there!
 
 ## The (slightly) harder way
-* Look at the [[download|Download Page]] and download Vermont, and maybe also the management system.
-* Follow the instructions [[installation|here]].
+* Look at the [[Download Page|download]] and download Vermont, and maybe also the management system.
+* Follow the instructions [[here|installation]].
 * If you have any questions, do not hesitate to send a mail to the [mailing list](https://lists.berlios.de/mailman/listinfo/vermont-dev) <vermont-dev@lists.berlios.de>
