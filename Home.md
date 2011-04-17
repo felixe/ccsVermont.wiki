@@ -1,6 +1,10 @@
-Vermont (VERsatile MONitoring Toolkit) is an open-source software toolkit for the creation and processing of network flow data, based on monitored Internet packet data. The IETF standard IPFIX (IP Flow Information eXport) defines the formats and procedures for handling these flows. Furthermore, the Netflow.v9 and the PSAMP (Packet Sampling) standards are supported. Vermont runs on Linux and derivatives of BSD. It can receive and process raw packets via PCAP (up to 1 GBit/s) as well as IPFIX/Netflow.v9 flow data.
 
 [[vermont_dataformats.png|align=center|width=250px]]
+
+# Vermont
+
+Vermont (VERsatile MONitoring Toolkit) is an open-source software toolkit for the creation and processing of network flow data, based on monitored Internet packet data. The IETF standard IPFIX (IP Flow Information eXport) defines the formats and procedures for handling these flows. Furthermore, the Netflow.v9 and the PSAMP (Packet Sampling) standards are supported. Vermont runs on Linux and derivatives of BSD. It can receive and process raw packets via PCAP (up to 1 GBit/s) as well as IPFIX/Netflow.v9 flow data.
+
 
 Vermont has been developed by the networking groups of FAU Erlangen ([Computer Networks and Communication Systems](http://www7.informatik.uni-erlangen.de)) and TU München ([Network Architectures and Services](http://www.net.in.tum.de/en/homepage/), formerly located in Tübingen) as part of the [HISTORY Project](http://www.history-project.net).
 
