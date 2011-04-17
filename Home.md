@@ -1,4 +1,4 @@
-[[vermont_dataformats.png|frame]]
+[[vermont_dataformats.png|frame|alt=Vermont Data Flow]]
 
 # Vermont
 
