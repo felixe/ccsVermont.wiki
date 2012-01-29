@@ -4,7 +4,7 @@
 * [[News|News]]  
 * [[Download|Download]]  
 * [[Installation|Installation]]  
-* [[Configuration|Home]]   
+* [[Configuration|Configuration]]   
     * [[Module Configuration|ModuleConfiguration]]   
     * [[Management Configuration|ManagementConfiguration]]   
     * [[Example|Example]]   
