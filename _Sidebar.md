@@ -1,6 +1,6 @@
 * [[Overview|Home.md]]   
-* * [[Reconfiguration|Reconfiguration.md]]   
-** [[Management System|Management.md]]   
+    * [[Reconfiguration|Reconfiguration.md]]   
+    * [[Management System|Management.md]]   
 * [[News|News.md]]  
 * [[Download|Download.md]]  
 * [[Installation|Installation.md]]  
