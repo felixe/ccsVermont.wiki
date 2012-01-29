@@ -1,4 +1,3 @@
-
 [[vermont_dataformats.png|align=center|width=250px]]
 
 # Vermont
