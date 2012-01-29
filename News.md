@@ -1,4 +1,4 @@
-# Nes
+# News
 
 ## New monitoring appliance available
 
