@@ -1,3 +1,9 @@
+# Releases
+
+Releases occur infrequently and will be published as sources. The current release is 
+
+[[Vermont 1.0|https://github.com/constcast/vermont/tarball/v1.0]]
+
 # Current Source Code via Git
 
 If you want to browse the Git Repository, you can do so directly on the [GitHub page](https://github.com/constcast/vermont).
