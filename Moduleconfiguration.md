@@ -76,105 +76,113 @@ Expects IPFIX data records with FPA (Front Payload Aggregation, field IPFIX_ETYP
 </table>
 
 
-== FpaPacketGenerator ==
+## FpaPacketGenerator 
 
 Expects IPFIX data records with FPA (Front Payload Aggregation, field IPFIX_ETYPE_frontPayload) or DPA (Dialog-based Payload Aggregation) data elements. This module then creates one/two packet per flow (unidirectional/bidirectional flow) and forwards raw packets to the next module.
 
-Input type: IpfixRecord
-Output type: Packet
+* Input type: IpfixRecord
+* Output type: Packet
 
 **Example configuration:**
-<code xml>
-<fpaPacketGenerator id="5">
-    <next>6</next>
-</fpaPcapExporter>
-</code>
+    <fpaPacketGenerator id="5">
+        <next>6</next>
+    </fpaPcapExporter>
+
 **Parameters:**
 There are no parameters available!
 
-== FrontPayloadSigMatcher ==
+## FrontPayloadSigMatcher
 
 Matches flow records containing a front payload field (IPFIX_ETYPE_frontPayload) to signature files in the specified directory. Each signature file includes the tokens (or signature substrings) the payload is searched for. Each token is associated with a support value. The support values of all matching tokens are summed up and the result is compared against a threshold. The module reports a matching signature if the sum of the support values is equal or larger than the threshold.
 
-Input type: IpfixRecord
-Output type: none
+* Input type: IpfixRecord
+* Output type: none
 
 **Example configuration:**
-<code xml>
-<frontPayloadSigMatcher id="9">
-	<signaturedir>./signatures</signaturedir>
-</frontPayloadSigMatcher>
-</code>
+
+    <frontPayloadSigMatcher id="9">
+        <signaturedir>./signatures</signaturedir>
+    </frontPayloadSigMatcher>
+
 Parameters:
-|  **Element name**  |  **Default value**  |  **Description**  |
-|signaturedir |  none  |Directory that contains signature rule files. |
+<table>
+<tr><td><b>Element name</b></td><td><b>Default value</b></td><td><b>Description</b></td></tr>
+<tr><td>signaturedir</td><td>none</td><td>Directory that contains signature rule files.</td></tr>
+</table>
 
 **Example signature file matching FTP traffic**
-<code>
-SIGNATUREID
-FTP
-TOKEN
-FTP
-SUPPORT
-0.50000
-TOKEN
-220
-SUPPORT
-0.50000
-THRESHOLD
-1.0
-</code>
+
+    SIGNATUREID
+    FTP
+    TOKEN
+    FTP
+    SUPPORT
+    0.50000
+    TOKEN
+    220
+    SUPPORT
+    0.50000
+    THRESHOLD
+    1.0
 
 **Signature file keywords:**
-|  **Keyword**  |  **The line(s) following this keyword are interpreted as...**  |  
-| SIGNATUREID | string which identifies the signature. If omitted, the name of the signature file is used as identifier. |
-| TOKEN       | signature substring to be matched. The substring may span multiple lines. Lines must not start with any keyword. |
-| SUPPORT    | decimal support value of the preceding token. |
-| THRESHOLD  | decimal threshold value of the signature. |
+<table>
+<tr><td><b>Keyword</b></td><td><b>The line(s) following this keyword are interpreted as...</b></td></tr>  
+<tr><td>SIGNATUREID</td><td>string which identifies the signature. If omitted, the name of the signature file is used as identifier.</td></tr>
+<tr><td>TOKEN</td><td>signature substring to be matched. The substring may span multiple lines. Lines must not start with any keyword.</td></tr>
+<tr><td>SUPPORT</td><td>decimal support value of the preceding token. </td></tr>
+<tr><td>THRESHOLD</td><td>decimal threshold value of the signature.</td></tr>
+</table>
 
-== HostStatistics ==
+## HostStatistics
 
 Receives flow records and counts all bytes that were transferred by all hosts in the specified subnet. On reconfiguration, the byte sums and corresponding IP addresses are written to the file specified in element 'logPath'.
 Attention: This code is alpha status and may be quite slow.
 
-Input type: IpfixRecord
-Output type: none
+* Input type: IpfixRecord
+* Output type: none
 
 **Example configuration:**
-<code xml>
-<hostStatistics id="9">
-	<subnet>192.168.0.0/16</subnet>
-	<addrFilter>src</addrFilter>
-	<logPath>hoststats.log</logPath>
-	<logInterval>10</logInterval>
-</frontPayloadSigMatcher>
-</code>
-Parameters:
-|  **Element name**  |  **Default value**  |  **Description**  |
-|subnet |  none  |IP subnet with all hosts that need to be analyzed. IP 4-tuple notation with subnet mask specified in bits. |
-|addrFilter |  none  |Specifies which IP address fields are used for the IP filter (specified in element 'subnet'). 'src' for the source IP, 'dst' for the destination IP, 'both' for both IP addresses. |
-|logPath |  none  |File, where statistics are saved. |
-|logInterval |  10  |Interval in seconds, when statistics are exported. ATTENTION: currently not in use. |
+
+    <hostStatistics id="9">
+        <subnet>192.168.0.0/16</subnet>
+        <addrFilter>src</addrFilter>
+        <logPath>hoststats.log</logPath>
+        <logInterval>10</logInterval>
+    </frontPayloadSigMatcher>
+
+**Parameters**:
+
+<table>
+<tr><td><b>Element name</b></td><td><b>Default value</b></td><td><b>Description</b></td></tr>
+<tr><td>subnet</td><td>none</td><td>IP subnet with all hosts that need to be analyzed. IP 4-tuple notation with subnet mask specified in bits.</td></tr>
+<tr><td>addrFilter</td><td>none</td><td>Specifies which IP address fields are used for the IP filter (specified in element 'subnet'). 'src' for the source IP, 'dst' for the destination IP, 'both' for both IP addresses.</td></tr>
+<tr><td>logPath</td><td>none</td><td>File, where statistics are saved.</td></tr>
+<tr><td>logInterval</td><td>10</td><td>Interval in seconds, when statistics are exported. ATTENTION: currently not in use.</td></tr>
+</table>
 
 
-== IdmefExporter ==
+## IdmefExporter
 
 Exports incoming IDMEF messages to the external perl script idmefsender.pl which sends it over the network to a specified URL.
 
-Input type: IdmefMessage
-Output type: none
+* Input type: IdmefMessage
+* Output type: none
 
 **Example configuration:**
-<code xml>
-<idmefExporter id="9">
-	<sendurl>http://localhost</sendurl>
-	<destdir>idmef_work</destdir>
-</idmefExporter>
-</code>
-Parameters:
-|  **Element name**  |  **Default value**  |  **Description**  |
-|sendurl |  none  |Destination URL where IDMEF messages must sent to. |
-|destdir |  idmef_work  |Directory, where IDMEF messages are temporary stored. There they are picked up by the external perl script ''idmefsender.pl'' in directory ''/tools''. |
+
+    <idmefExporter id="9">
+        <sendurl>http://localhost</sendurl>
+        <destdir>idmef_work</destdir>
+    </idmefExporter>
+
+**Parameters:**
+
+<table>
+<tr><td><b>Element name</b></td><td><b>Default value</b></td><td><b>Description</b></td></tr>
+<tr><td>sendurl</td><td>none</td><td>Destination URL where IDMEF messages must sent to.</td></tr>
+<tr><td>destdir</td><td>idmef_work</td><td>Directory, where IDMEF messages are temporary stored. There they are picked up by the external perl script ''idmefsender.pl'' in directory ''/tools''.</td></tr>
+</table> 
 
 == IpfixAggregator ==
 
