@@ -184,16 +184,16 @@ Exports incoming IDMEF messages to the external perl script idmefsender.pl which
 <tr><td>destdir</td><td>idmef_work</td><td>Directory, where IDMEF messages are temporary stored. There they are picked up by the external perl script ''idmefsender.pl'' in directory ''/tools''.</td></tr>
 </table> 
 
-== IpfixAggregator ==
+## IpfixAggregator
 
 Aggregates incoming IPFIX flows according to specified parameters. Configuration is similar to module PacketAggregator.
 
-Input type: IpfixRecord
-Output type: IpfixRecord
+* Input type: IpfixRecord
+* Output type: IpfixRecord
 
 **Example configuration:**
-<code xml>
-<ipfixAggregator id="6">
+
+    <ipfixAggregator id="6">
 	<rule>
 		<templateId>998</templateId>
 		<biflowAggregation>1</biflowAggregation>				
@@ -249,33 +249,36 @@ Output type: IpfixRecord
 	</expiration>
 	<pollInterval unit="msec">1000</pollInterval>
 	<next>4</next>
-</packetAggregator>				
-</code>
-**Parameters:**
-|  **Element name**  |  **Default value**  |  **Description**  |
-|rule |  none  |Specifies a rule according to which is aggregated. More than one rule may be specified per aggregator. |
-|biflowAggregation |  0  |Specifies if biflow aggregation is to be performed (0=no biflow, 1=biflow). Only valid in IpfixAggregator. To accomodate biflow information elements, Vermont-specific enterprise type ids were specified: revFlowStartMilliSeconds, revFlowEndMilliSeconds, revFlowStartSeconds, revFlowEndSeconds, revOctetDeltaCount, revPacketDeltaCount and revTcpControlBits. |
-|templateId |  none  |Template ID (optional). |
-|flowKey |    |Flow key information element - flows are aggregated according to those keys. |
-|nonFlowKey |  none  |Non-flow key information element - those IEs are aggregated. |
-|ieName |  none  |name of the IE. |
-|modifier |  none  |Optional field modifier for flow key IEs ("discard", "mask/X"). |
-|match |  0  |Optional flow key filter for protocol identifier ("TCP", "UDP", "ICMP", or IANA number), IP addresses ("A.B.C.D/M"), port numbers (separated by ",", port range "A:B"), TCP control bits ("FIN", "SYN", "RST", "PSH", "ACK", "URG", separated by ","). |
-|inactiveTimeout |  0  |Expiration timeout for idle/inactive flows. |
-|activeTimeout |  0  |Periodic expiration timeout for long-lasting flows (typically larger than inactiveTimeout). |
-|pollInterval |  10s  |Length of interval when flows should be exported to next module. |
-|hashtableBits |  17  |Length of hashtable used for aggregation in bits. The resulting hashtable will have a size of ''2^hashtableBits''. |
+    </ipfixAggregator>				
 
-== IpfixCollector ==
+**Parameters:**
+
+<table>
+<tr><td><b>Element name</b></td><td><b>Default value</b></td><td><b>Description</b></td></tr>
+<tr><td>rule</td><td>none</td><td>Specifies a rule according to which is aggregated. More than one rule may be specified per aggregator. </td></tr>
+<tr><td>biflowAggregation</td><td>0</td><td>Specifies if biflow aggregation is to be performed (0=no biflow, 1=biflow). Only valid in IpfixAggregator. To accomodate biflow information elements, Vermont-specific enterprise type ids were specified: revFlowStartMilliSeconds, revFlowEndMilliSeconds, revFlowStartSeconds, revFlowEndSeconds, revOctetDeltaCount, revPacketDeltaCount and revTcpControlBits. </td></tr>
+<tr><td>templateId</td><td>none</td><td>Template ID (optional). </td></tr>
+<tr><td>flowKey</td><td>none </td><td>Flow key information element - flows are aggregated according to those keys. </td></tr>
+<tr><td>nonFlowKey</td><td>none</td><td>Non-flow key information element - those IEs are aggregated. </td></tr>
+<tr><td>ieName</td><td>none</td><td>name of the IE. </td></tr>
+<tr><td>modifier</td><td>none</td><td>Optional field modifier for flow key IEs ("discard", "mask/X"). </td></tr>
+<tr><td>match</td><td>0</td><td>Optional flow key filter for protocol identifier ("TCP", "UDP", "ICMP", or IANA number), IP addresses ("A.B.C.D/M"), port numbers (separated by ",", port range "A:B"), TCP control bits ("FIN", "SYN", "RST", "PSH", "ACK", "URG", separated by ",").<td></tr>
+<tr><td>inactiveTimeout</td><td>0 </td><td>Expiration timeout for idle/inactive flows.</td></tr>
+<tr><td>activeTimeout</td><td>0</td><td>Periodic expiration timeout for long-lasting flows (typically larger than inactiveTimeout).</td></tr>
+<tr><td>pollInterval</td><td>10s</td><td>Length of interval when flows should be exported to next module.</td></tr>
+<tr><td>hashtableBits</td><td>17</td><td>Length of hashtable used for aggregation in bits. The resulting hashtable will have a size of ''2^hashtableBits''.</td></tr>
+</table>
+
+## IpfixCollector
 
 Receives IPFIX records from the network and imports them into Vermont.
 
-Input type: none
-Output type: IpfixRecord
+* Input type: none
+* Output type: IpfixRecord
 
 **Example configuration:**
-<code xml>
-<ipfixCollector>
+
+    <ipfixCollector>
 	<cert>configs/example_certs/collector_cert.pem</cert>
 	<key>configs/example_certs/collector_key.pem</key>
 	<CAfile>configs/example_certs/vermontCA.pem</CAfile>
@@ -288,105 +291,112 @@ Output type: IpfixRecord
 		<peerFqdn>exporter.example.com</peerFqdn>
 	</listener>
 	<udpTemplateLifetime>300</udpTemplateLifetime>
-</ipfixCollector>
-</code>
-Parameters: 
-^  Element name  ^  Default value  ^  Description  ^
-|listener |  none  |Specifies a port on which to listen on for IPFIX data. |
-|ipAddress |  none  |IP address at which collector receives IPFIX Messages. If not given, collector receives at all local addresses. |
-|transportProtocol |  none  |SCTP, UDP, DTLS_OVER_SCTP or DTLS_OVER_UDP  |
-|port |  4739 for insecure, 4740 for secure connections i.e. DTLS  |Port on which Vermont listenes for incoming IPFIX flows. |
-^UDP specific^^^
-|udpTemplateLifetime |  70  | Seconds after which templates received from UDP exporters are expired. A value of 0 means that templates never expire. |
-^DTLS specific^^^
-|cert|  (none)  |See [[vermont_module_configuration#ipfixexporter|IpfixExporter]] for details. |
-|key|  (none)  |See [[vermont_module_configuration#ipfixexporter|IpfixExporter]] for details. |
-|CAfile|  (none)  |See [[vermont_module_configuration#ipfixexporter|IpfixExporter]] for details. |
-|CApath|  (none)  |See [[vermont_module_configuration#ipfixexporter|IpfixExporter]] for details. |
-|peerFqdn|  (none)  |See [[vermont_module_configuration#ipfixexporter|IpfixExporter]] for details. |
- 
+    </ipfixCollector>
 
-== IpfixCsExporter ==
+
+**Parameters: **
+<table>
+<tr><td><b>Element name</b></td><td><b>Default value</b></td><td><b>Description</b></td></tr>
+<tr><td>listener </td><td>  none  </td><td> Specifies a port on which to listen on for IPFIX data.</td></tr>
+<tr><td>ipAddress </td><td> none  </td><td> IP address at which collector receives IPFIX Messages. If not given, collector receives at all local addresses.</td></tr>
+<tr><td>transportProtocol </td><td>  none  </td><td> SCTP, UDP, DTLS_OVER_SCTP or DTLS_OVER_UDP</td></tr>
+<tr><td>port </td><td>  4739 for insecure, 4740 for secure connections i.e. DTLS  </td><td> Port on which Vermont listenes for incoming IPFIX flows.</td></tr>
+<tr><td><b>UDP specific</b></td></tr>
+<tr><td>udpTemplateLifetime </td><td>  70  </td><td> Seconds after which templates received from UDP exporters are expired. A value of 0 means that templates never expire.</td></tr>
+<tr><td><b>DTLS specific</b></td></tr>
+<tr><td>cert </td><td>  (none)  </td><td> See [[IpfixExporter|ModuleConfiguration#IpfixExporter]] for details.</td></tr>
+<tr><td>key </td><td> (none)  </td><td> See [[IpfixExporter|ModuleConfiguration#Ipfixexporter]] for details.</td></tr>
+<tr><td>CAfile </td><td> (none)  </td><td> See [[IpfixExporter|ModuleConfiguration#IpfixExporter]] for details.</td></tr>
+<tr><td>CApath </td><td> (none)  </td><td> See [[IpfixExporter|ModuleConfiguration#IpfixExporter]] for details.</td></tr>
+<tr><td>peerFqdn </td><td>(none)  </td><td> See [[IpfixExporter|ModuleConfiguration#IpfixExporter]] for details.</td></tr>
+</table>
+
+## IpfixCsExporter
 
 Writes IPFIX data records to a local disk using the CarmentiS file format. The module recieves Ipfix packets, caches them and writes them as a chunk to disk.
 
-Input type: IpfixRecord
-Output type: none
+* Input type: IpfixRecord
+* Output type: none
 
 **Example configuration:**
-<code xml>
-<ipfixCsExporter id="27">
-   <filenamePrefix>carmentis_</filenamePrefix>
-   <destinationPath>/tmp/carmentis</destinationPath>
-   <maxFileSize>20480</maxFileSize>
-   <maxChunkBufferTime>300</maxChunkBufferTime>
-   <maxChunkBufferRecords>50000</maxChunkBufferRecords>
-   <maxFileCreationInterval>1500</maxFileCreationInterval>
-   <exportMode>1</exportMode>
-</ipfixCsExporter>
-</code>
+
+    <ipfixCsExporter id="27">
+       <filenamePrefix>carmentis_</filenamePrefix>
+       <destinationPath>/tmp/carmentis</destinationPath>
+       <maxFileSize>20480</maxFileSize>
+       <maxChunkBufferTime>300</maxChunkBufferTime>
+       <maxChunkBufferRecords>50000</maxChunkBufferRecords>  
+       <maxFileCreationInterval>1500</maxFileCreationInterval>
+       <exportMode>1</exportMode>
+    </ipfixCsExporter>
+
 **Parameters:**
-|  **Element name**  |  **Default value**  |  **Description**  |
-|filenamePrefix |  none  |Prefix to each file. |
-|destinationPath |  none  |Output directory for data files. |
-|maxFileSize |  none  |Maximum size of one exported file. |
-|maxChunkBufferTime |  none  |Maximum time in seconds until a chunk will be written. |
-|maxChunkBufferRecords |  none  |Maximum records per chunk. |
-|maxFileCreationInterval |  none  |Maximum time in seconds until the currently opened file will be written and a new one opened. |
-|exportMode |  none  |Sets a flag inside the exported data which privacy level the packets have. 0=plain; 1=anonymized; 2=pseudonymized |
 
+<table>
+<tr><td><b>Element name</b></td><td><b>Default value</b></td><td><b>Description</b></td></tr>
+<tr><td>filenamePrefix </td><td>  none  </td><td> Prefix to each file.</td></tr>
+<tr><td>destinationPath </td><td>  none   </td><td> Output directory for data files.</td></tr>
+<tr><td>maxFileSize </td><td>  none   </td><td> Maximum size of one exported file.</td></tr>
+<tr><td>maxChunkBufferTime </td><td>  none </td><td>  Maximum time in seconds until a chunk will be written.</td></tr>
+<tr><td>maxChunkBufferRecords </td><td>  none </td><td> Maximum records per chunk.</td></tr>
+<tr><td>maxFileCreationInterval </td><td>  none  </td><td> Maximum time in seconds until the currently opened file will be written and a new one opened.</td></tr>
+<tr><td>exportMode </td><td>  none  </td><td> Sets a flag inside the exported data which privacy level the packets have. 0=plain; 1=anonymized; 2=pseudonymized </td></tr>
+</table>
 
-== IpfixExporter ==
+## IpfixExporter 
 
 Exports internal IPFIX records to the network. The transport protocols UDP and SCTP including their secure counterparts i.e. DTLS over UDP and DTLS over SCTP are supported. The OpenSSL library is required for DTLS. At the time of writing, DTLS over **SCTP** is only available on the FreeBSD platform. To make DTLS over SCTP work, you have to apply the patches from http://sctp.fh-muenster.de/ to OpenSSL.
 
-Input type: IpfixRecord
-Output type: none
+* Input type: IpfixRecord
+* Output type: none
 
 **Example configuration:**
-<code xml>
-<ipfixExporter id="7">
-    <templateRefreshInterval>10</templateRefreshInterval>
-    <maxRecordRate>5000</maxRecordRate>
-    <sctpDataLifetime unit="msec">10000</sctpDataLifetime>
-    <sctpReconnectInterval unit="sec">30</sctpReconnectInterval>
-    <cert>configs/example_certs/exporter_cert.pem</cert>
-    <key>configs/example_certs/exporter_key.pem</key>
-    <CAfile>configs/example_certs/vermontCA.pem</CAfile>
-    <CApath>/etc/ssl/certs</CApath>
-    <dtlsMaxConnectionLifetime unit="sec">10</dtlsMaxConnectionLifetime>
 
-    <collector>
-        <ipAddressType>4</ipAddressType>
-        <ipAddress>127.0.0.1</ipAddress>
-        <port>1500</port>
-        <transportProtocol>DTLS_OVER_UDP</transportProtocol>
-        <peerFqdn>collector.example.com</peerFqdn>
-        <mtu>1492</mtu>
-    </collector>
-</ipfixExporter>
-</code>
-Parameters:
-^  Element name  ^  Default value  ^  Description  ^
-|observationDomainId |  0  |Observation Domain ID of the exporter. |
-|templateRefreshInteval |  20s  |Interval for periodic sending of templates. Applies only to UDP. |
-|ipAddressType |  4  |Currently, only IPv4 is supported. |
-|ipAddress |  none  |The collector's IP address in Dot-decimal notation. Host names i.e. FQDNs are not accepted.|
-|transportProtocol |  none  |SCTP, UDP, DTLS_OVER_SCTP or DTLS_OVER_UDP |
-|port |  4739 for insecure, 4740 for secure connections i.e. DTLS  | Port number of the collector. |
-|maxRecordRate |  5000  |Maximum number of flow records per second sent to collector. |
-^UDP specific^^^
-|mtu |  0 (PMTU discovery)  |The Path Maximum Transmission Unit (PMTU) that should be assumed when creating IPFIX Messages. If set to 0, PMTU discovery will be used to determine a PMTU estimate. This works currently only on Linux. In case the platform does not provide comprehensive PMTU discovery support (e.g., FreeBSD), a conservative default value (1400) is used, which might lead to suboptimal performance. You should, therefore, manually set the PMTU if you are using a platform other than Linux. |
-^SCTP specific^^^
-|sctpDataLifetime |  10000ms  |Lifetime of SCTP messages carrying Data Records. SCTP's partial reliablity (i.e. PR-SCTP) policy "timed reliability" as defined in [RFC3758] is always turned on. |
-|sctpReconnectInterval |  30s  |Time that the Exporter waits before reestablishing a lost connection. |
-^DTLS specific^^^
-|cert|  (none)  |File containing the certificate chain used for authentication. Quote from [[http://www.openssl.org/docs/ssl/SSL_CTX_use_certificate.html|OpenSSL man page]]: "The certificates must be in PEM format and must be sorted starting with the subject's certificate (actual client or server certificate), followed by intermediate CA certificates if applicable, and ending at the highest level (root) CA."|
-|key|  (none)  |File containing the private key in PEM format corresponding to the certificate. If left empty, the file specified by the ''cert'' option will be searched for the private key. This allows for the private key to be stored in the same file as the certificate.|
-|CAfile|  (none)  |A file containing one or more certificates of trusted CAs. This file has to be in PEM format.|
-|CApath|  (none)  |A directory containing certificates of trusted CAs in PEM format. Quote from [[http://www.openssl.org/docs/ssl/SSL_CTX_load_verify_locations.html|OpenSSL man page]]: "The files each contain one CA certificate. The files are looked up by the CA subject name hash value, which must hence be available."|
-|peerFqdn|  (none)  |The expected Fully Qualified Domain Name (FQDN) of the Collector. If set, the Collector //must// present a certificate of which either the subject's Common Name (CN) or one of the subject alternative names matches this FQDN. There is no support for wildcard matching. For the certificate verification to work, ''CAfile'' or ''CApath'' or both must be set in order to specify the locations of the root CA certificates. If ''peerFqdn'' is not set, anonymous cipher suites will be added to the list of permissible cipher suites. The identity of the peer will not be verified then. Note, that //no// DNS queries will be performed. Technically, the FQDN specified by ''peerFqdn'' does not need to resolve to an IP address.|
-|dtlsMaxConnectionLifetime|  1 hour  |Lifetime of a DTLS over UDP connection. A new DTLS connection is initiated as soon as the lifetime is up. The old connection is replaced by the new one when the handshake is completed. This mechanism aims to overcome the dead peer problem.|
+    <ipfixExporter id="7">
+        <templateRefreshInterval>10</templateRefreshInterval>
+        <maxRecordRate>5000</maxRecordRate>
+        <sctpDataLifetime unit="msec">10000</sctpDataLifetime>
+        <sctpReconnectInterval unit="sec">30</sctpReconnectInterval>
+        <cert>configs/example_certs/exporter_cert.pem</cert>
+        <key>configs/example_certs/exporter_key.pem</key>
+        <CAfile>configs/example_certs/vermontCA.pem</CAfile>
+        <CApath>/etc/ssl/certs</CApath>
+        <dtlsMaxConnectionLifetime unit="sec">10</dtlsMaxConnectionLifetime>
+
+        <collector>
+            <ipAddressType>4</ipAddressType>
+            <ipAddress>127.0.0.1</ipAddress>
+            <port>1500</port>
+            <transportProtocol>DTLS_OVER_UDP</transportProtocol>
+            <peerFqdn>collector.example.com</peerFqdn>
+            <mtu>1492</mtu>
+        </collector>
+    </ipfixExporter>
+
+**Parameters:**
+
+<table>
+<tr><td><b>Element name</b></td><td></b>Default value</b></td><td><b>Description</b></td></tr>
+<tr><td>observationDomainId </td><td>  0  </td><td> Observation Domain ID of the exporter.</td></tr>
+<tr><td>templateRefreshInteval </td><td>  20s  </td><td> Interval for periodic sending of templates. Applies only to UDP.</td></tr>
+<tr><td>ipAddressType </td><td>  4  </td><td> Currently, only IPv4 is supported.</td></tr>
+<tr><td>ipAddress </td><td>  none  </td><td> The collector's IP address in Dot-decimal notation. Host names i.e. FQDNs are not accepted.</td></tr>
+<tr><td>transportProtocol </td><td>  none  </td><td> SCTP, UDP, DTLS_OVER_SCTP or DTLS_OVER_UDP</td></tr>
+<tr><td>port </td><td>  4739 for insecure, 4740 for secure connections i.e. DTLS  </td><td> Port number of the collector.</td></tr>
+<tr><td>maxRecordRate </td><td>  5000  </td><td> Maximum number of flow records per second sent to collector.</td></tr>
+<tr><td><b>UDP specific</b></td></tr>
+<tr><td>mtu </td><td>  0 (PMTU discovery)  </td><td> The Path Maximum Transmission Unit (PMTU) that should be assumed when creating IPFIX Messages. If set to 0, PMTU discovery will be used to determine a PMTU estimate. This works currently only on Linux. In case the platform does not provide comprehensive PMTU discovery support (e.g., FreeBSD), a conservative default value (1400) is used, which might lead to suboptimal performance. You should, therefore, manually set the PMTU if you are using a platform other than Linux.</td></tr>
+<tr><td><b>SCTP specific</b></td></tr>
+<tr><td>sctpDataLifetime </td><td>  10000ms  </td><td> Lifetime of SCTP messages carrying Data Records. SCTP's partial reliablity (i.e. PR-SCTP) policy "timed reliability" as defined in [[RFC3758|http://www.ietf.org/rfc/rfc3758.txt]] is always turned on. </td></tr>
+<tr><td>sctpReconnectInterval </td><td>  30s  </td><td> Time that the Exporter waits before reestablishing a lost connection. </td></tr>
+<tr><td><b>DTLS specific</b></td></tr>
+<tr><td>cert </td><td> (none)  </td><td> File containing the certificate chain used for authentication. Quote from [[OpenSSL manpage|http://www.openssl.org/docs/ssl/SSL_CTX_use_certificate.html]]: "The certificates must be in PEM format and must be sorted starting with the subject's certificate (actual client or server certificate), followed by intermediate CA certificates if applicable, and ending at the highest level (root) CA."</td></tr>
+<tr><td>key </td><td>  (none)  </td><td> File containing the private key in PEM format corresponding to the certificate. If left empty, the file specified by the ''cert'' option will be searched for the private key. This allows for the private key to be stored in the same file as the certificate.</td></tr>
+<tr><td>CAfile </td><td>  (none)  </td><td> A file containing one or more certificates of trusted CAs. This file has to be in PEM format.</td></tr>
+<tr><td>CApath </td><td>  (none)  </td><td> A directory containing certificates of trusted CAs in PEM format. Quote from [[OpenSSL man page|http://www.openssl.org/docs/ssl/SSL_CTX_load_verify_locations.html]]: "The files each contain one CA certificate. The files are looked up by the CA subject name hash value, which must hence be available."</td></tr>
+<tr><td>peerFqdn </td><td>  (none)  </td><td> The expected Fully Qualified Domain Name (FQDN) of the Collector. If set, the Collector <b>must</b> present a certificate of which either the subject's Common Name (CN) or one of the subject alternative names matches this FQDN. There is no support for wildcard matching. For the certificate verification to work, ''CAfile'' or ''CApath'' or both must be set in order to specify the locations of the root CA certificates. If ''peerFqdn'' is not set, anonymous cipher suites will be added to the list of permissible cipher suites. The identity of the peer will not be verified then. Note, that <b>no</b> DNS queries will be performed. Technically, the FQDN specified by ''peerFqdn'' does not need to resolve to an IP address.</td></tr>
+<tr><td>dtlsMaxConnectionLifetime </td><td>  1 hour  </td><td>Lifetime of a DTLS over UDP connection. A new DTLS connection is initiated as soon as the lifetime is up. The old connection is replaced by the new one when the handshake is completed. This mechanism aims to overcome the dead peer problem.</td></tr>
+</table>
 
 
 == IpfixDbReader ==
