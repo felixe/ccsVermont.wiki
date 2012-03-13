@@ -1074,7 +1074,7 @@ This module is capable of anonymizing arbitary fields within IPFIX-Records using
 
 ## SensorManager 
 
-Module which controls all sensors ("`Messfühler"') inside Vermont. It does not have any in- or output types and must not be connected to any other module. It is recommended to set its ID to 99 to express its special role. If this module is specified in the configuration, available sensors are activated and polled regularly. It may only be specified once.
+Module which controls all sensors ("Messfühle") inside Vermont. It does not have any in- or output types and must not be connected to any other module. It is recommended to set its ID to 99 to express its special role. If this module is specified in the configuration, available sensors are activated and polled regularly. It may only be specified once.
 
 * Input type: none
 * Output type: none
@@ -1142,3 +1142,28 @@ Detects horizontal portscans in incoming IPFIX flows. Attention: IPFIX flows mus
 <tr><td>timeexpirebenign </td><td>  1800  </td><td>Seconds, until as benign classified IP addresses are purged from table.</td></tr>
 <tr><td>timecleanupinterval </td><td>  10  </td><td>Interval length in seconds, when IP address table is scanned for entries to be purged.</td></tr>
 </table>
+
+## FlowLenAnalyzer
+
+Output statistics on the observed flow lenghts. Usefull for getting data for flow len distributions from the network.
+
+* Input type: IpfixRecord
+* Output type: none
+
+** Example configuration: **
+       <flowLenAnalyzer id="10">
+          <flowFilename>biflowlens.txt</flowFilename>
+          <binFilename>bins.txt</binFilename>
+          <bins>100,1000,10000,100000,1000000,10000000,100000000,1000000000,10000000000</bins>
+        </flowLenAnalyzer> 
+
+** Parameters: **
+
+<table>
+<tr><td><b>Element name</b></td><td><b>Default value</b></td><td><b>Description</b></td></tr>
+<tr><td>flowFileName</td><td> none </td><td>Output file for flowlen information.</td></tr>
+<tr><td>binFileName</td><td> none </td><td>Output file for binned flow len information</td></tr>
+<tr><td>bins</td></td> none </td><td>Comma separated list of bins that are used to group flow lens</td></tr>
+</table>
+
+
