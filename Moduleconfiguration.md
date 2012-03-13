@@ -1150,20 +1150,43 @@ Output statistics on the observed flow lenghts. Usefull for getting data for flo
 * Input type: IpfixRecord
 * Output type: none
 
-** Example configuration: **
-       <flowLenAnalyzer id="10">
-          <flowFilename>biflowlens.txt</flowFilename>
-          <binFilename>bins.txt</binFilename>
-          <bins>100,1000,10000,100000,1000000,10000000,100000000,1000000000,10000000000</bins>
-        </flowLenAnalyzer> 
+**Example configuration:**
+  
+    <flowLenAnalyzer id="10">
+         <flowFilename>biflowlens.txt</flowFilename>
+         <binFilename>bins.txt</binFilename>
+         <bins>100,1000,10000,100000,1000000,10000000,100000000,1000000000,10000000000</bins>
+    </flowLenAnalyzer> 
 
-** Parameters: **
+**Parameters:**
 
 <table>
 <tr><td><b>Element name</b></td><td><b>Default value</b></td><td><b>Description</b></td></tr>
 <tr><td>flowFileName</td><td> none </td><td>Output file for flowlen information.</td></tr>
 <tr><td>binFileName</td><td> none </td><td>Output file for binned flow len information</td></tr>
-<tr><td>bins</td></td> none </td><td>Comma separated list of bins that are used to group flow lens</td></tr>
+<tr><td>bins</td><td> none </td><td>Comma separated list of bins that are used to group flow lens</td></tr>
 </table>
 
+## NetflowV9Converter
+
+Converts NetflowV9Records into IpfixRecords. The main difference between both type of records are their notion of times. IPFIX uses timestamps that are based on the current time encoded in unix timestamps (relative to 1/1/1970) while NetflowV9 uses timestamps that are relative to the uptime of the flow monitor. 
+The module converts the NetflowV9 timestamps into IPFIX timestamps and generates IPFIX compliant records. 
+
+* Input type: NetFlowRecords
+* Output type: IpfixRecords
+
+**Example configuration:**
+       
+    <netflowV9Converter id="2">
+        <keepFlowSysUpTime>true</keepFlowSysUpTime>
+        <next>3</next>
+    </netflowV9Converter> 
+
+**Parameters:**
+
+<table>
+<tr><td><b>Element name</b></td><td><b>Default value</b></td><td><b>Description</b></td></tr>
+<tr><td>copyMode</td><td>true</td><td>Defines whether a record is modified in-place or if a modified copy is created and passed to the other modules.</td></tr>
+<tr><td>keepFlowSysUpTime</td><td>false</td><td>Defines if old NetFlowV9 timestamps are replaced by the new timestamps or if the new timestamps are added to the flow record. If this configuration is true, the old timestamps will be preserved. If set to false, then the old timestamps will be replaced.</td></tr>
+</table>
 
