@@ -383,7 +383,7 @@ Exports internal IPFIX records to the network. The transport protocols UDP and S
 <tr><td>ipAddress </td><td>  none  </td><td> The collector's IP address in Dot-decimal notation. Host names i.e. FQDNs are not accepted.</td></tr>
 <tr><td>transportProtocol </td><td>  none  </td><td> SCTP, UDP, DTLS_OVER_SCTP or DTLS_OVER_UDP</td></tr>
 <tr><td>port </td><td>  4739 for insecure, 4740 for secure connections i.e. DTLS  </td><td> Port number of the collector.</td></tr>
-<tr><td>maxRecordRate </td><td>  5000  </td><td> Maximum number of flow records per second sent to collector.</td></tr>
+<tr><td>maxRecordRate </td><td>  0  </td><td> Maximum number of flow records per second sent to collector. A value of 0 disables record sending limitations. The Exporter will then send records at maximum speed.</td></tr>
 <tr><td><b>UDP specific</b></td></tr>
 <tr><td>mtu </td><td>  0 (PMTU discovery)  </td><td> The Path Maximum Transmission Unit (PMTU) that should be assumed when creating IPFIX Messages. If set to 0, PMTU discovery will be used to determine a PMTU estimate. This works currently only on Linux. In case the platform does not provide comprehensive PMTU discovery support (e.g., FreeBSD), a conservative default value (1400) is used, which might lead to suboptimal performance. You should, therefore, manually set the PMTU if you are using a platform other than Linux.</td></tr>
 <tr><td><b>SCTP specific</b></td></tr>
@@ -546,7 +546,7 @@ Exports flows as Netflow.v5 records, filling non-existent fields with 0. Attenti
 <tr><td><b>Element name</b></td><td><b>Default value</b></td><td><b>Description</b></td></tr>
 <tr><td> host </td><td> none </td><td> Destination host name where Netflow packets should be sent to. </td></tr>
 <tr><td> port </td><td> none  </td><td> Destination port. </td></tr>
-<tr><td> maxRecordRate </td><td> 500 </td><td> Maximum number of data/flow records to be sent to the receiving side. Higher flow rates will block the exporter, so maybe a buffer is required in front of the module. </td></tr>
+<tr><td> maxRecordRate </td><td> 0 </td><td> Maximum number of data/flow records to be sent to the receiving side. Higher flow rates will block the exporter, so maybe a buffer is required in front of the module.  A value of 0 disables record sending limitations. The Exporter will then send records at maximum speed. </td></tr>
 <tr><td> filenamePrefix </td><td> ipfix.dump </td><td> Basename of the generated filenames. Please note that every filename will be suffixed with a consecutive 10-digit number starting at 0. </td></tr>
 </table> 
 
@@ -1258,4 +1258,3 @@ Exports IPFIX flows to a database table in a Oracle database.
 <tr><td>observationDomainId </td><td>  none  </td><td> Observation Domain Id overriding the value to the records.</td></tr>
 <tr><td>name </td><td>  none   </td><td> Column name (see IpfixDbCommon.hpp, currently one of "srcIP", "dstIP", "srcPort", "dstPort", "proto", "dstTos", "bytes", "pkts", "firstSwitched", "lastSwitched", "firstSwitchedMillis", "lastSwitchedMillis", "exporterID", "tcpControlBits", "revbytes", "revpkts", "revFirstSwitched", "revLastSwitched", "revFirstSwitchedMillis", "revLastSwitchedMillis", "revTcpControlBits", "maxPacketGap")</td></tr>
 </table>
-
