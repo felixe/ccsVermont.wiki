@@ -409,6 +409,7 @@ Imports IPFIX flows from a MYSQL database table.
 **Example configuration:**
 
     <ipfixDbReader id="10">
+	<dbType>mysql</dbType>
         <host>127.0.0.1</host>
         <port>3306</port>
         <dbname>flows</dbname>
@@ -422,7 +423,8 @@ Imports IPFIX flows from a MYSQL database table.
 
 <table>
 <tr><td><b>Element name</b></td><td><b>Default value</b></td><td><b>Description</b></td></tr>
-<tr><td>host </td><td>  none  </td><td> Host of MySQL database. </td></tr>
+<tr><td>dbType </td><td>  none  </td><td> Type of database. Legal values are "mysql", "postgres", "oracle" </td></tr>
+<tr><td>host </td><td>  none  </td><td> Host of database. </td></tr>
 <tr><td>port </td><td>  3306  </td><td> Port number of database. </td></tr>
 <tr><td>dbname </td><td>  none  </td><td> Database name. </td></tr>
 <tr><td>username </td><td>  none  </td><td> Username for database access.</td></tr>
@@ -442,6 +444,7 @@ Exports IPFIX flows to a database table in a MySQL database.
 **Example configuration:**
 
     <ipfixDbWriter id="10">
+    	<dbType>mysql</dbType>
         <host>127.0.0.1</host>
         <port>3306</port>
         <dbname>flows</dbname>
@@ -449,8 +452,12 @@ Exports IPFIX flows to a database table in a MySQL database.
         <password>v_password</password>
         <bufferrecords>30</bufferrecords>
         <columns>
-            <name>firstSwitched</name>
-            <name>bytes</name>
+            <name>flowStartSeconds</name>
+            <name>flowEndSeconds</name>
+            <name>sourceIPv4Address</name>
+            <name>destinationIPv4Address</name>
+            <name>octetDeltaCount</name>
+            <name>packetDeltaCount</name>
         </columns>
     </ipfixDbWriter>
 
@@ -458,6 +465,8 @@ Exports IPFIX flows to a database table in a MySQL database.
 
 <table>
 <tr><td><b>Element name</b></td><td><b>Default value</b></td><td><b>Description</b></td></tr>
+<tr><td>dbType </td><td>  none  </td><td> Type of database. Legal values are "mysql", "postgres", "oracle" </td></tr>
+<tr><td>useLegacyNames </td><td>  false  </td><td> Enables/Disables the use of legacy VERMONT db names. The use of the old names is hihgly discouraged</td></tr>
 <tr><td>host </td><td>  none  </td><td> Host of MySQL database.</td></tr>
 <tr><td>port </td><td>  3306  </td><td> Port number of database.</td></tr>
 <tr><td>dbname </td><td>  none  </td><td> Database name.</td></tr>
@@ -465,37 +474,7 @@ Exports IPFIX flows to a database table in a MySQL database.
 <tr><td>password </td><td>  none  </td><td> Password for database access.</td></tr>
 <tr><td>bufferrecords </td><td>  30  </td><td> Amount of flow records to buffer until they are written to the database.</td></tr>
 <tr><td>observationDomainId </td><td>  none  </td><td> Observation Domain Id overriding the value to the records.</td></tr>
-<tr><td>name </td><td>  none   </td><td> Column name (see IpfixDbCommon.hpp, currently one of "srcIP", "dstIP", "srcPort", "dstPort", "proto", "dstTos", "bytes", "pkts", "firstSwitched", "lastSwitched", "firstSwitchedMillis", "lastSwitchedMillis", "exporterID", "tcpControlBits", "revbytes", "revpkts", "revFirstSwitched", "revLastSwitched", "revFirstSwitchedMillis", "revLastSwitchedMillis", "revTcpControlBits", "maxPacketGap")</td></tr>
-</table>
-
-## IpfixDbWriterPg
-
-Exports IPFIX flows to a database table in a PostgreSQL database.
-
-* Input type: IpfixRecord
-* Output type: none
-
-**Example configuration:**
-
-    <ipfixDbWriterPg id="10">
-        <host>127.0.0.1</host>
-        <port>3306</port>
-        <dbname>flows</dbname>
-        <username>vermont</username>
-        <password>v_password</password>
-        <bufferrecords>30</bufferrecords>
-    </ipfixDbWriterPg>
-
-**Parameters:**
-
-<table>
-<tr><td><b>Element name</b></td><td><b>Default value</b></td><td><b>Description</b></td></tr>
-<tr><td>host </td><td>  none  </td><td>Host of MySQL database. </td></tr>
-<tr><td>port </td><td>  3306  </td><td>Port number of database. </td></tr>
-<tr><td>dbname </td><td>  none  </td><td>Database name. </td></tr>
-<tr><td>username </td><td>  none  </td><td>Username for database access. </td></tr>
-<tr><td>password </td><td>  none  </td><td>Password for database access. </td></tr>
-<tr><td>bufferrecords </td><td>  30  </td><td>Amount of flow records to buffer until they are written to the database. To achieve high performance, a value from 1000 to 10000 is recommended. </td></tr>
+<tr><td>name </td><td>  none   </td><td> IPFIX IE name or legacy VERMONT column name (if useLegacyNames is set to true) (see IpfixDbCommon.hpp for leagcy names currently one of "srcIP", "dstIP", "srcPort", "dstPort", "proto", "dstTos", "bytes", "pkts", "firstSwitched", "lastSwitched", "firstSwitchedMillis", "lastSwitchedMillis", "exporterID", "tcpControlBits", "revbytes", "revpkts", "revFirstSwitched", "revLastSwitched", "revFirstSwitchedMillis", "revLastSwitchedMillis", "revTcpControlBits", "maxPacketGap")</td></tr>
 </table>
 
 ## IpfixFileWriter
@@ -1190,71 +1169,4 @@ The module converts the NetflowV9 timestamps into IPFIX timestamps and generates
 <tr><td>keepFlowSysUpTime</td><td>false</td><td>Defines if old NetFlowV9 timestamps are replaced by the new timestamps or if the new timestamps are added to the flow record. If this configuration is true, the old timestamps will be preserved. If set to false, then the old timestamps will be replaced.</td></tr>
 </table>
 
-## IpfixDbReaderOracle
 
-Imports IPFIX flows from a Oracle database table.
-
-* Input type: none
-* Output type: IpfixRecord
-
-**Example configuration:**
-
-    <ipfixDbReaderOracle id="10">
-        <host>127.0.0.1</host>
-        <port>3306</port>
-        <dbname>flows</dbname>
-        <username>vermont</username>
-        <password>v_password</password>
-        <timeshift>true</timeshift>
-        <next>12</next>
-    </ipfixDbReaderOracle>
-
-**Parameters:** 
-
-<table>
-<tr><td><b>Element name</b></td><td><b>Default value</b></td><td><b>Description</b></td></tr>
-<tr><td>host </td><td>  none  </td><td> Host of Oracle database. </td></tr>
-<tr><td>port </td><td>  3306  </td><td> Port number of database. </td></tr>
-<tr><td>dbname </td><td>  none  </td><td> Database name. </td></tr>
-<tr><td>username </td><td>  none  </td><td> Username for database access.</td></tr>
-<tr><td>password </td><td>  none  </td><td> Password for database access.</td></tr>
-<tr><td>timeshift </td><td>  false  </td><td> Shift time stamps to current time. </td></tr>
-<tr><td>fullspeed </td><td>  false  </td><td> If true, tables are read at full speed. Timeshifts are disabled. Otherwise, records are read from table approximately at the same speed as they were originally exported. </td></tr>
-<tr><td>observationDomainId </td><td>  0  </td><td> Observation Domain Id assigned to the records. </td></tr>
-</table>
-
-## IpfixDbWriterOracle
-
-Exports IPFIX flows to a database table in a Oracle database.
-
-* Input type: IpfixRecord
-* Output type: none
-
-**Example configuration:**
-
-    <ipfixDbWriterOracle id="10">
-        <host>127.0.0.1</host>
-        <port>3306</port>
-        <dbname>flows</dbname>
-        <username>vermont</username>
-        <password>v_password</password>
-        <bufferrecords>30</bufferrecords>
-        <columns>
-            <name>firstSwitched</name>
-            <name>bytes</name>
-        </columns>
-    </ipfixDbWriterOracle>
-
-**Parameters:**
-
-<table>
-<tr><td><b>Element name</b></td><td><b>Default value</b></td><td><b>Description</b></td></tr>
-<tr><td>host </td><td>  none  </td><td> Host of Oracle database.</td></tr>
-<tr><td>port </td><td>  3306  </td><td> Port number of database.</td></tr>
-<tr><td>dbname </td><td>  none  </td><td> Database name.</td></tr>
-<tr><td>username </td><td>  none  </td><td> Username for database access.</td></tr>
-<tr><td>password </td><td>  none  </td><td> Password for database access.</td></tr>
-<tr><td>bufferrecords </td><td>  30  </td><td> Amount of flow records to buffer until they are written to the database.</td></tr>
-<tr><td>observationDomainId </td><td>  none  </td><td> Observation Domain Id overriding the value to the records.</td></tr>
-<tr><td>name </td><td>  none   </td><td> Column name (see IpfixDbCommon.hpp, currently one of "srcIP", "dstIP", "srcPort", "dstPort", "proto", "dstTos", "bytes", "pkts", "firstSwitched", "lastSwitched", "firstSwitchedMillis", "lastSwitchedMillis", "exporterID", "tcpControlBits", "revbytes", "revpkts", "revFirstSwitched", "revLastSwitched", "revFirstSwitchedMillis", "revLastSwitchedMillis", "revTcpControlBits", "maxPacketGap")</td></tr>
-</table>
