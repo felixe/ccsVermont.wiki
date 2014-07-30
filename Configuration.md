@@ -38,7 +38,7 @@ Roughly, Vermont’s modules can be classified into the following groups:
 </tr>
 <tr>
 <td>[[IpfixDbReader|ModuleConfiguration#ipfixdbreader]]</td>
-<td>MySQL DB</td>
+<td>MySQL, PostgreSQL, Oracle DB</td>
 <td>records</td>
 </tr>
 <tr>
@@ -149,14 +149,8 @@ Roughly, Vermont’s modules can be classified into the following groups:
 <tr>
 <td>[[IpfixDbWriter|ModuleConfiguration#ipfixdbwriter]]</td>
 <td>records</td>
-<td>MySQL DB</td>
+<td>MySQL, PostgreSQL, Oracle DB</td>
 </tr>
-<tr>
-<td>[[IpfixDbWriterPg|ModuleConfiguration#ipfixdbwriterpg]]</td>
-<td>records</td>
-<td>PostgreSQL DB</td>
-</tr>
-<tr>
 <td>[[IpfixPayloadWriter|ModuleConfiguration#ipfixpayloadwriter]]</td>
 <td>records</td>
 <td>files</td>
