@@ -409,7 +409,7 @@ Imports IPFIX flows from a MYSQL database table.
 **Example configuration:**
 
     <ipfixDbReader id="10">
-	<dbType>mysql</dbType>
+        <dbType>mysql</dbType>
         <host>127.0.0.1</host>
         <port>3306</port>
         <dbname>flows</dbname>
