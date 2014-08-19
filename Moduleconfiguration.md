@@ -436,7 +436,7 @@ Imports IPFIX flows from a MYSQL database table.
 
 ## IpfixDbWriter
 
-Exports IPFIX flows to a database table in a MySQL database.
+Exports IPFIX flows to a database table in a MySQL, PostgreSQL or Oracle database.
 
 * Input type: IpfixRecord
 * Output type: none
