@@ -451,6 +451,7 @@ Exports IPFIX flows to a database table in a MySQL, PostgreSQL or Oracle databas
         <username>vermont</username>
         <password>v_password</password>
         <bufferrecords>30</bufferrecords>
+        <tablePrefix>f</tablePrefix>
         <columns>
             <name>flowStartSeconds</name>
             <name>flowEndSeconds</name>
@@ -473,6 +474,7 @@ Exports IPFIX flows to a database table in a MySQL, PostgreSQL or Oracle databas
 <tr><td>username </td><td>  none  </td><td> Username for database access.</td></tr>
 <tr><td>password </td><td>  none  </td><td> Password for database access.</td></tr>
 <tr><td>bufferrecords </td><td>  30  </td><td> Amount of flow records to buffer until they are written to the database.</td></tr>
+<tr><td>tablePrefix </td><td>  f  </td><td> Prefix of flow tables created in the database.</td></tr>
 <tr><td>observationDomainId </td><td>  none  </td><td> Observation Domain Id overriding the value to the records.</td></tr>
 <tr><td>name </td><td>  none   </td><td> IPFIX IE name or legacy VERMONT column name (if useLegacyNames is set to true) (see IpfixDbCommon.hpp for leagcy names currently one of "srcIP", "dstIP", "srcPort", "dstPort", "proto", "dstTos", "bytes", "pkts", "firstSwitched", "lastSwitched", "firstSwitchedMillis", "lastSwitchedMillis", "exporterID", "tcpControlBits", "revbytes", "revpkts", "revFirstSwitched", "revLastSwitched", "revFirstSwitchedMillis", "revLastSwitchedMillis", "revTcpControlBits", "maxPacketGap")</td></tr>
 </table>
