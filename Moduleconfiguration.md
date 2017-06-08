@@ -379,8 +379,7 @@ Exports internal IPFIX records to the network. The transport protocols UDP and S
 <tr><td><b>Element name</b></td><td></b>Default value</b></td><td><b>Description</b></td></tr>
 <tr><td>observationDomainId </td><td>  0  </td><td> Observation Domain ID of the exporter.</td></tr>
 <tr><td>templateRefreshInteval </td><td>  20s  </td><td> Interval for periodic sending of templates. Applies only to UDP.</td></tr>
-<tr><td>ipAddressType </td><td>  4  </td><td> Currently, only IPv4 is supported.</td></tr>
-<tr><td>ipAddress </td><td>  none  </td><td> The collector's IP address in Dot-decimal notation. Host names i.e. FQDNs are not accepted.</td></tr>
+<tr><td>ipAddress </td><td>  none  </td><td> The collector's IPv4 or IPv6 address. Host names i.e. FQDNs are not accepted.</td></tr>
 <tr><td>transportProtocol </td><td>  none  </td><td> SCTP, UDP, DTLS_OVER_SCTP or DTLS_OVER_UDP</td></tr>
 <tr><td>port </td><td>  4739 for insecure, 4740 for secure connections i.e. DTLS  </td><td> Port number of the collector.</td></tr>
 <tr><td>maxRecordRate </td><td>  0  </td><td> Maximum number of flow records per second sent to collector. A value of 0 disables record sending limitations. The Exporter will then send records at maximum speed.</td></tr>
