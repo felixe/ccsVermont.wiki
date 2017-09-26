@@ -1,7 +1,6 @@
 * [[Overview|Home]]   
     * [[Reconfiguration|Reconfiguration]]   
     * [[Management System|Management]]   
-* [[News|News]]  
 * [[Download|Download]]  
 * [[Installation|Installation]]  
 * [[Configuration|Configuration]]   

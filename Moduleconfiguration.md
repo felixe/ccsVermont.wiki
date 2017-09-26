@@ -74,8 +74,6 @@ Expects IPFIX data records with FPA (Front Payload Aggregation, field IPFIX_ETYP
 <tr><td>filename</td><td>none</td><td>Filename of PCAP file that is to be created.</td></tr>
 <tr><td>snaplen</td><td>PCAP_MAX_CAPTURE_LENGTH</td><td>Maximum packet size in PCAP file. Default value is specified at compile time.</td>
 </table>
-
-
 ## FpaPacketGenerator 
 
 Expects IPFIX data records with FPA (Front Payload Aggregation, field IPFIX_ETYPE_frontPayload) or DPA (Dialog-based Payload Aggregation) data elements. This module then creates one/two packet per flow (unidirectional/bidirectional flow) and forwards raw packets to the next module.
@@ -530,6 +528,50 @@ Exports flows as Netflow.v5 records, filling non-existent fields with 0. Attenti
 <tr><td> filenamePrefix </td><td> ipfix.dump </td><td> Basename of the generated filenames. Please note that every filename will be suffixed with a consecutive 10-digit number starting at 0. </td></tr>
 </table> 
 
+## IpfixIDS 
+
+This module parses Snort rules and applies the (applicable) patterns to IANA HTTP related IPFIX IEs.
+If the patterns match an alert is written to the given alert file.
+
+* Input type: IpfixRecord (possibly containing IANA HTTP related IEs)
+* Output type: IpfixRecord (optional)
+
+
+**Example configuration**
+
+    <ipfixIds id="5">
+            <alertfile>alert.txt</alertfile>
+            <rulesfile>SnortRules.txt</rulesfile>
+            <printparsedrules>0</printparsedrules>
+            <usentopies>0</usentopies>
+            <next>6</next>
+    </ipfixIds>
+
+
+**Parameters:**
+
+<table>
+<tr>
+	<td><b>Element name</b></td>
+	<td><b>Default value</b></td>
+	<td><b>Description</b></td>
+</tr>
+<tr>
+	<td>alertfile</td>
+	<td>none</td>
+	<td>Name of the text file event information should be written to.</td>
+</tr>
+<tr><td>rulesfile</td><td>none</td><td>Text file containing rules in the Snort rules format. Currently only rules that apply a http\_\* content modifier are supported. Rules with RegExes are not supported.</td>
+</tr>
+<tr>
+<td>printparsedrules</td><td>0</td><td>If 1 a textual representation of the rules is printed to stdout.</td>
+</tr>
+<tr>
+<td>usentopies</td><td>0</td><td>If 1 the Ntop enteprise specific HTTP related IEs will be used for intrusion detection instead of the IANA HTTP IEs</td>
+</tr>
+</table>
+
+
 ## IpfixReceiverFile 
 
 Reads ipfix message from data files generated with IpfixFileWriter.
@@ -681,7 +723,28 @@ Captures raw packets using the PCAP interface.
 <tr><td>	offlineSpeed </td><td>  1.0  </td><td>Only applies to PCAP file reading. Sets the speed multiplier for offline PCAP file reading. A negative value means read as fast as you can.</td></tr>
 <tr><td>	offlineAutoExit </td><td>  true  </td><td>Only applies to PCAP file reading. Sets if Vermont should be shut down automatically after reading all PCAP file data. </td></tr>
 <tr><td>	maxPackets</td><td> 0 </td><td> Specifies a maximum number of packets to be processed by the Observer. After this number is reached, the Observer stops reading packets and may trigger the shutdown, if parameter 'offlineAutoExit' was specified. If this parameter is set to 0, the Observer may read an infinite amount of packets. </td></tr>
+<tr><td>	instances </td><td> 1000  </td><td>Sets the number of preallocated packet instances reserved on the startup of Vermont HTTP . This can be used to prevent performance loss caused by continuous memory allocation/deallocation. </td></tr>
 </table>
+
+## libzeroObserver
+
+Captures raw packets at high-speed with the help of PF_Ring DNA libzero using the PCAP interface.
+Requires the pfring libzero library to be compiled and installed.
+See also the vermont installation instructions.
+
+* Input type: none
+* Output type: Packet
+
+**Example configuration:**
+ 
+    <observer id="1">
+	<interface>dna1</interface>
+	<pcap_filter>ip</pcap_filter>
+	<next>2</next>
+    </observer>
+
+**Parameters:**
+same as for the Observer module
 
 ## P2PDetector
 
@@ -811,53 +874,107 @@ Caches packets in a queue until next module is ready to process them.
 ## PacketAggregator
 
 Aggregates incoming raw packets to flows according to specified parameters.
+It now features a TCP reassembly engine and an HTTP parser and is thus able to aggregate HTTP IEs.
 
 * Input type: Packet
 * Output type: IpfixRecord
 
 **Example configuration:**
 
-    <packetAggregator id="6">
-	<rule>
-		<templateId>998</templateId>
-		<flowKey>
-			<ieName>sourceIPv4Address</ieName>
-		</flowKey>
-		<flowKey>
-			<ieName>destinationIPv4Address</ieName>
-		</flowKey>
-		<flowKey>
-			<ieName>protocolIdentifier</ieName>
-		</flowKey>
-		<flowKey>
-			<ieName>sourceTransportPort</ieName>
-		</flowKey>
-		<flowKey>
-			<ieName>destinationTransportPort</ieName>
-		</flowKey>
-		<nonFlowKey>
-			<ieName>flowStartMilliSeconds</ieName>
-		</nonFlowKey>
-		<nonFlowKey>
-			<ieName>flowEndMilliSeconds</ieName>
-		</nonFlowKey>
-		<nonFlowKey>
-			<ieName>octetDeltaCount</ieName>
-		</nonFlowKey>
-		<nonFlowKey>
-			<ieName>packetDeltaCount</ieName>
-		</nonFlowKey>
-		<nonFlowKey>
-			<ieName>tcpControlBits</ieName>
-		</nonFlowKey>
-	</rule>
-	<expiration>
-		<inactiveTimeout unit="sec">1</inactiveTimeout>
-		<activeTimeout unit="sec">1</activeTimeout>
-	</expiration>
-	<pollInterval unit="msec">1000</pollInterval>
-	<next>4</next>
-    </packetAggregator>	
+    <packetAggregator id="3">
+        <rule>
+            <templateId>999</templateId>
+            <httpAggregation>1</httpAggregation>
+            <httpSkipHeader>0</httpSkipHeader>
+            <httpMsgBufferSize>102400</httpMsgBufferSize>
+            <tcpMonitor>
+                <attemptedConnectionTimeout unit="sec">20</attemptedConnectionTimeout>
+                <establishedConnectionTimeout unit="sec">600</establishedConnectionTimeout>
+                <closedConnectionTimeout unit="sec">20</closedConnectionTimeout>
+                <connectionBufferSize>104857600</connectionBufferSize>
+                <usePCAPTimestamps>true</usePCAPTimestamps>
+            </tcpMonitor>
+            <flowKey>
+                    <ieName>sourceIPv4Address</ieName>
+            </flowKey>
+            <flowKey>
+                    <ieName>destinationIPv4Address</ieName>
+            </flowKey>
+            <flowKey>
+                    <ieName>protocolIdentifier</ieName>
+            </flowKey>
+            <flowKey>
+                    <ieName>sourceTransportPort</ieName>
+            </flowKey>
+            <flowKey>
+                    <ieName>destinationTransportPort</ieName>
+            </flowKey>
+            <nonFlowKey>
+                    <ieName>flowStartNanoSeconds</ieName>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>flowEndNanoSeconds</ieName>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>octetDeltaCount</ieName>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>frontPayload</ieName>
+                    <ieLength>20</ieLength>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>revFrontPayload</ieName>
+                    <ieLength>20</ieLength>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>revflowStartNanoSeconds</ieName>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>revflowEndNanoSeconds</ieName>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>revOctetDeltaCount</ieName>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>dpaForcedExport</ieName>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>dpaFlowCount</ieName>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>dpaReverseStart</ieName>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>httpRequestMethod</ieName>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>httpRequestTarget</ieName>
+                    <ieLength>150</ieLength>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>httpMessageVersion</ieName>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>httpRequestHost</ieName>
+                    <ieLength>50</ieLength>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>httpRespMessageVersion</ieName>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>httpStatusCode</ieName>
+            </nonFlowKey>
+            <nonFlowKey>
+                    <ieName>httpStatusPhrase</ieName>
+            </nonFlowKey>
+        </rule>
+        <expiration>
+            <inactiveTimeout unit="sec">60</inactiveTimeout>
+            <activeTimeout unit="sec">300</activeTimeout>
+        </expiration>
+        <pollInterval unit="msec">100</pollInterval>
+        <next>4</next>
+    </packetAggregator>
 
 **Parameters:**
 
@@ -873,6 +990,14 @@ Aggregates incoming raw packets to flows according to specified parameters.
 <tr><td>activeTimeout </td><td>  0  </td><td>Periodic expiration timeout for long-lasting flows (typically larger than inactiveTimeout). </td></tr>
 <tr><td>pollInterval </td><td>  10s  </td><td>Length of interval when flows should be exported to next module. </td></tr>
 <tr><td>hashtableBits </td><td>  17  </td><td>Length of hashtable used for aggregation in bits. The resulting hashtable will have a size of 2%%^%%{hashtableBits}. </td></tr>
+<tr><td>httpAggregation </td><td>  false  </td><td>Activates the HTTP aggregation feature set. This includes the TCP stream reassembly engine, HTTP parser, and HTTP dialog based IPFIX export. </td></tr>
+<tr><td>httpSkipHeader </td><td>  false  </td><td>If enabled, the exported payload does not contain HTTP header information. Only the initial N bytes of the transported HTTP document/file will be exported. </td></tr>
+<tr><td>httpMsgBufferSize </td><td>  102400  </td><td>Sets the maximal buffer size used to cache parts of the HTTP header which span over multiple TCP segments. </td></tr>
+<tr><td>connectionBufferSize </td><td>  104857600  </td><td>Defines the size of the buffer used for buffering out-of-order segments of a TCP connection. </td></tr>
+<tr><td> attemptedConnectionTimeout</td><td>  5s  </td><td>Specifies the time after which an unfinished TCP connection attempt expires. </td></tr>
+<tr><td> establishedConnectionTimeout</td><td>  30s  </td><td>Specifies the time a TCP stream may remain idle before expiring. </td></tr>
+<tr><td> closedConnectionTimeout</td><td>  5s  </td><td>Specifies the time that is waited after a connection closes before expiring it. Useful to filter out packets which arrive delayed. </td></tr>
+<tr><td>usePCAPTimestamps </td><td>  false  </td><td>If set to true, PCAP timestamps are used instead of real-time values as time reference for stream expiry. </td></tr>
 </table>
 
 ## PacketIdmefReporter 

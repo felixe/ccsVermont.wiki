@@ -1,52 +1,30 @@
 # Installation 
 
-Here we describe the installation steps required for Vermont and its management infrastructure. We assume, that source code of both systems is already available in directories ''vermont'' and ''vmanager'', the download is described  [[here|download]].
+Here we describe the installation steps required for Vermont. We assume that source code of has bee downloaded from [[here|download]].
 
-
-## Vermont
-
-* The following tools and libraries are needed for Vermont (in their development version, i.e. including header files):
-    * gcc
-    * cmake
-    * libpcap
-    * libpcre3
+* The following tools and libraries are needed for Vermont (including header files). In parenthesis you will find versions that vermont has been tested with (on Debian 8 and Ubuntu 16.04), but also other versions might work.
+    * gcc (4.9,5.4)
+    * cmake (and ev. 'cmake-curses-gui')
+    * libpcapi-dev
+    * libpcre3-dev
+    * libboost-all-dev (1.55,1.58,1.62)
+    * libxml2-dev
+    * libsctp-dev (optional)
     * postgresql (>= 8.3, optional)
     * mysql (optional)
-    * libboost
-    * libxml2
     * libpq (optional)
-    * libsctp (optional)
-    * libpcap-mmap (optional)
-* Go into directory ''vermont'' and execute ''cmake .'' to check for unresolved dependencies for compilation of Vermont.
-* If Vermont needs to be compiled using the memory-mapped version of PCAP, please download and compile the library in directory ''../libpcap-mmap'' relative to the root of its Vermont’s source code directory.
+
+* Go into the vermont directory and execute ''cmake .'' to check for unresolved dependencies for compilation of Vermont.
 * Edit compilation parameters, most convenient way is by executing ccmake .
 * Compile Vermont with make (on a multiple core system, ''make -jX'' triggers a parallel build with X parallel processes)
 * Execute Vermont with example configuration and a little more information than usual (parameter -d): ''./vermont -f configs/example.xml -d''
 
-## Vermont Management
-The management tool is optional and does not need to be installed in order to run Vermont.
+NOTES: 
+* with gcc 5.4 it is required to set the compile flag -std=c++14 (the "CMAKE_CXX_FLAGS" field in cmake)
 
-* The following tools and libraries are needed for the Vermont management system:
-    * python (>= 2.5)
-    * apache2
-    * libapache-mod-python
-    * python-4suite-xml
-    * python-pydot
-    * graphviz
-    * rrdtool
-    * python-cheetah
-    * python-dns
-* Execute target creation script in source code root directory: ''bash build_target.sh''
-* Components manager (target/manager), controller (target/controller) and the webinterface (target/webinterface) are now ready-to-use in their described directories
-* Edit configuration files for each of the components and distribute the controller to hosts
-* Edit Apache configuration to include the Vermont webinterface in the web site. An example configuration is located in ''target/webinterface/apache-config.sample''
-* Run the controller:
-    - go to application directory (target/controller)
-    - edit vermontcontroller.conf
-    - run 'python VermontController.py vermontcontroller.conf
-* Run the manager:
-    - go to application directory (target/manager)
-    - edit vm.conf
-    - run 'python VermontManager.py vm.conf'
+## High-speed packet capturing
+For high-speed packet capturing and IPFIX aggregation we are using the PF_Ring DNA driver suite from ([Ntop](www.ntop.org)).
+It is implemented in the module libzeroObserver.
 
-* Access webinterface via <code>http://\<servername\>/\<directory_to_webinterface>\/start.py</code>
+BEWARE that pfring 'DNA' libzero is by now superseeded by pfring 'zerocopy'. DNA is only supported up to pfring Version 6.2.0, and this version of pfring requires a kernle <= 3.2. If you enable the pfring support in cmake you have to place a compiled (for your kernel) version of pfring 6.2.0 at ../PF_RING relatively from the cmake directory (tipically the vermont directory).
+We are about to implement pfring zerocopy in
