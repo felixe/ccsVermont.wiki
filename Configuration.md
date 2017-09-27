@@ -13,7 +13,7 @@ Carries data records and template records. Each record corresponds to an object 
 * IDMEF message stream:    
 Carries IDMEF messages in XML format. IDMEF messages are created by analyzer modules and contain information about a detected event.
 
-Modules can be concatenated by linking the the output stream of one module to the input stream of another. Two modules may be only be connected if the output stream type matches the input stream type. 
+Modules can be concatenated by linking the the output stream of one module to the input stream of another. Two modules may only be connected if the output stream type matches the input stream type. 
 
 A module may pass its output to multiple modules. In this case, only pointers to the outgoing stream objects are copied but not the objects themselves. Hence, if one module modifies certain parts of the objects, the input of modules which are located in a parallel concatenation may be influenced as well. This aspect must be regarded when setting up the configuration and module structure. 
 
@@ -116,6 +116,12 @@ Roughly, Vermont’s modules can be classified into the following groups:
 <td>records</td>
 <td>IDMEF messages</td>
 </tr>
+<tr>
+<td>[[IpfixIDS|ModuleConfiguration#ipfixIDS]]</td>
+<td>records</td>
+<td>records</td>
+</tr>
+
 </table>
 
 * Modules with no output stream:
@@ -175,6 +181,12 @@ Roughly, Vermont’s modules can be classified into the following groups:
 <td>packets</td>
 <td>IPFIX/UDP, IPFIX/SCTP</td>
 </tr>
+<tr>
+<td>[[IpfixIDS|ModuleConfiguration#ipfixIDS]]</td>
+<td>records</td>
+<td>alert file</td>
+</tr>
+
 </table>
 
 The module configuration parameters are explained in detail [[here|ModuleConfiguration]].
