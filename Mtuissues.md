@@ -20,7 +20,7 @@ The MTU that should be assumed by the Exporter can be configured via the <mtu> e
 
 A value of 0 (the default) indicates that PMTU discovery should be turned on. If the platform does not support PMTU discovery, a conservative default value (1400 at the time or writing) is used instead.
 ## Platform specific details
-###Linux
+### Linux
 Linux has superior support for PMTU discovery. If all routers and firewalls on the path behave correctly, you can use PMTU discovery by setting mtu to 0.
 ### FreeBSD
 FreeBSD has PMTU discovery but does not provide the result to the application. It is therefore advisable to configure the MTU manually.
