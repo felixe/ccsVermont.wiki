@@ -5,7 +5,7 @@ Here we describe the installation steps required for Vermont. We assume that sou
 * The following tools and libraries are needed for Vermont (including header files). In parenthesis you will find versions that Vermont has been tested with (on Debian 8 and Ubuntu 16.04), but also other versions might work.
     * gcc (4.9,5.4)
     * cmake (and ev. 'cmake-curses-gui')
-    * libpcapi-dev
+    * libpcap-dev
     * libpcre3-dev
     * libboost-all-dev (1.55,1.58,1.62)
     * libxml2-dev
