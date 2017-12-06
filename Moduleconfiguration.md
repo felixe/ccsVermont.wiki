@@ -528,10 +528,10 @@ Exports flows as Netflow.v5 records, filling non-existent fields with 0. Attenti
 <tr><td> filenamePrefix </td><td> ipfix.dump </td><td> Basename of the generated filenames. Please note that every filename will be suffixed with a consecutive 10-digit number starting at 0. </td></tr>
 </table> 
 
-## IpfixIDS 
+## IpfixIDS
 
 This module parses Snort rules and applies the (applicable) patterns to IANA HTTP related IPFIX IEs.
-If the patterns match an alert is written to the given alert file.
+If the patterns match an alert is written to the given alert file. This module is also known as FIXIDS.
 
 * Input type: IpfixRecord (possibly containing IANA HTTP related IEs)
 * Output type: IpfixRecord (optional)
