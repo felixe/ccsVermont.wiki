@@ -20,7 +20,7 @@ Here we describe the installation steps required for Vermont. We assume that sou
 * Execute Vermont with example configuration and a little more information than usual (parameter -d): ''./vermont -f configs/example.xml -d''
 
 NOTES: 
-* with gcc 5.4 it is required to set the compile flag -std=c++14 (the "CMAKE_CXX_FLAGS" field in cmake)
+* c++11 eleven is required, with gcc 5.4 it is required to set the compile flag -std=c++14 (the "CMAKE_CXX_FLAGS" field in cmake)
 
 ## High-speed packet capturing
 For high-speed packet capturing and IPFIX aggregation we are using the PF_Ring DNA driver suite from ([Ntop](www.ntop.org)).
